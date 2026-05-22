@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToTenant;
 
 class Artigo extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'referencia',
         'nome',
@@ -15,5 +18,6 @@ class Artigo extends Model
         'foto',
         'observacoes',
         'ativo',
+        'tenant_id',
     ];
 }

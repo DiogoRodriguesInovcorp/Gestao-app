@@ -43,7 +43,17 @@ class HandleInertiaRequests extends Middleware
                 'permissions' => $request->user()
                     ? $request->user()->getAllPermissions()->pluck('name')
                     : [],
+                'tenant_role' => fn () => $request->user()?->currentTenantRole(),
+                'tenant_permissions' => fn () => $request->user()?->currentTenantPermissions(),
             ],
+
+            'tenant' => fn () => app()->bound('currentTenant')
+                ? app('currentTenant')
+                : null,
+
+            'tenants' => fn () => $request->user()
+                ? $request->user()->tenants()->get(['tenants.id', 'tenants.name', 'tenants.slug'])
+                : [],
         ];
     }
 }

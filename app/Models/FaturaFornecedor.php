@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToTenant;
 
 class FaturaFornecedor extends Model
 {
+    use BelongsToTenant;
+
     protected $table = 'faturas_fornecedor';
 
     protected $fillable = [
@@ -18,6 +21,7 @@ class FaturaFornecedor extends Model
         'documento',
         'comprovativo',
         'estado',
+        'tenant_id',
     ];
 
     public function fornecedor()

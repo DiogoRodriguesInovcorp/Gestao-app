@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToTenant;
 
 class Proposta extends Model
 {
+
+    use BelongsToTenant;
+
     protected $fillable = [
         'numero',
         'data_proposta',

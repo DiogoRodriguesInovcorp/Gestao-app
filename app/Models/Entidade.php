@@ -6,9 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Proposta;
 use App\Models\Encomenda;
 use App\Models\MovimentoContaCorrente;
+use App\Models\Concerns\BelongsToTenant;
 
 class Entidade extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'tipo',
         'numero',
@@ -24,7 +27,8 @@ class Entidade extends Model
         'email',
         'rgpd',
         'observacoes',
-        'ativo'
+        'ativo',
+        'tenant_id',
     ];
 
     public function contactos()

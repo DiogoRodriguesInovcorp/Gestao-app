@@ -3,15 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToTenant;
 
 class EncomendaFornecedor extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'numero',
         'data',
         'fornecedor_id',
         'encomenda_id',
         'estado',
+        'tenant_id',
     ];
 
     public function fornecedor()

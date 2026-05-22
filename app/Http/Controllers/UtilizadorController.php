@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
+use App\Support\TenantFeatures;
 
 class UtilizadorController extends Controller
 {
@@ -40,6 +41,12 @@ class UtilizadorController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
 
+        if (! TenantFeatures::canAddUsers()) {
+            return back()->withErrors([
+                'plan' => 'O limite de utilizadores do plano foi atingido.',
+            ]);
+        }
+        
         $user = User::create($validated);
         $user->assignRole($role);
         registarLog('Utilizadores', 'Criou o utilizador');

@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToTenant;
 
 class OrdemTrabalho extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'numero',
         'data',
@@ -14,6 +17,7 @@ class OrdemTrabalho extends Model
         'descricao',
         'estado',
         'observacoes',
+        'tenant_id',
     ];
 
     public function cliente()

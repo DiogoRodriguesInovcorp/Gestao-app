@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use App\Models\Concerns\BelongsToTenant;
 
 class Evento extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'user_id',
         'data',
@@ -19,6 +22,7 @@ class Evento extends Model
         'acao',
         'descricao',
         'estado',
+        'tenant_id',
     ];
 
     public function entidade()

@@ -20,6 +20,7 @@ import {
     Percent,
     History,
     Wrench,
+    CheckCircle,
 } from 'lucide-vue-next'
 
 const page = usePage()
@@ -34,6 +35,31 @@ function logout() {
 
 function destino(url) {
     return page.props.auth?.user ? url : '/login'
+}
+
+function canTenant(permission) {
+    return page.props.auth?.tenant_permissions?.includes(permission)
+}
+
+function switchTenant(id) {
+    router.post(`/tenants/${id}/switch`, {}, {
+        preserveScroll: true,
+    })
+}
+
+function alterarPlano(id) {
+    if (confirm('Alterar para este plano?')) {
+        router.post('/billing/change-plan', {
+            plan_id: id,
+        }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                router.reload({
+                    only: ['tenant', 'usage', 'logs'],
+                })
+            },
+        })
+    }
 }
 
 </script>
@@ -87,6 +113,57 @@ function destino(url) {
                     Dashboard
                 </Link>
 
+                <div class="mt-4 font-semibold text-xs opacity-60">WORKSPACE</div>
+
+                <div
+                    v-if="$page.props.auth?.user" class="mb-1 p-3 bg-base-300 rounded-xl text-sm">
+                    <div class="text-xs opacity-60 mb-1">
+                        Workspace ativo
+                    </div>
+
+                    <select
+                        v-if="$page.props.tenants?.length"
+                        :value="$page.props.tenant?.id"
+                        @change="switchTenant($event.target.value)" class="w-full border rounded-lg px-2 py-2 bg-white">
+                        <option
+                            v-for="tenant in $page.props.tenants"
+                            :key="tenant.id"
+                            :value="tenant.id">
+                            {{ tenant.name }}
+                        </option>
+                    </select>
+
+                    <Link
+                        href="/tenants/create"
+                        class="block mt-2 text-xs text-blue-600 hover:underline">
+                        + Criar workspace
+                    </Link>
+                </div>
+
+                <Link
+                    :href="destino('/tenants')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <Building2 class="w-4 h-4" />
+                    Tenants
+                </Link>
+
+                <Link
+                    :href="destino('/tenant/settings')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <Settings class="w-4 h-4" />
+                    Definições Workspace
+                </Link>
+
+                <Link
+                    :href="destino('/onboarding')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <CheckCircle class="w-4 h-4" />
+                    Onboarding
+                </Link>
+
+                <Link
+                    :href="destino('/billing')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <CreditCard class="w-4 h-4" />
+                    Billing
+                </Link>
+
                 <div class="mt-4 font-semibold text-xs opacity-60">MENUS</div>
 
                 <Link
@@ -133,7 +210,20 @@ function destino(url) {
         </aside>
 
         <!-- CONTENT -->
-        <main class="flex-1 p-6 overflow-y-auto relative">
+        <main class="flex-1 p-8 overflow-y-auto relative bg-slate-50">
+            <div
+                v-if="$page.props.tenant?.settings?.trial_ending_soon"
+                class="mb-4 bg-yellow-100 text-yellow-800 px-4 py-3 rounded-lg"
+            >
+                O trial deste workspace está quase a terminar.
+            </div>
+
+            <div
+                v-if="$page.props.tenant?.settings?.trial_expired"
+                class="mb-4 bg-red-100 text-red-800 px-4 py-3 rounded-lg"
+            >
+                O trial deste workspace terminou. Atualiza o plano para continuar.
+            </div>
             <slot />
         </main>
 

@@ -24,6 +24,8 @@ use App\Http\Controllers\ContaCorrenteClienteController;
 use App\Http\Controllers\ContaCorrenteFornecedorController;
 use Inertia\Inertia;
 use App\Http\Controllers\OrdemTrabalhoController;
+use App\Http\Controllers\TenantController;
+use App\Http\Controllers\BillingController;
 
 Route::middleware(['auth'])->group(function () {
     Route::resource('clientes', ClienteController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
@@ -113,10 +115,67 @@ Route::middleware(['auth'])->group(function () {
         'permission:ordens_trabalho.read|ordens_trabalho.create|ordens_trabalho.update|ordens_trabalho.delete'
     ]);
 
+    Route::get('/tenants', [TenantController::class, 'index'])
+    ->name('tenants.index');
 
+    Route::get('/tenants/create', [TenantController::class, 'create'])
+        ->name('tenants.create');
+
+    Route::post('/tenants', [TenantController::class, 'store'])
+        ->name('tenants.store');
+
+    Route::post('/tenants/{tenant}/switch', [TenantController::class, 'switch'])
+        ->name('tenants.switch');
+
+    Route::get('/tenant/settings', [TenantController::class, 'settings'])
+        ->middleware(['auth'])
+        ->name('tenant.settings');
+
+    Route::post('/tenant/settings', [TenantController::class, 'updateSettings'])
+        ->middleware(['auth'])
+        ->name('tenant.settings.update');
+
+    Route::get('/onboarding', [TenantController::class, 'onboarding'])
+        ->middleware(['auth'])
+        ->name('tenant.onboarding');
+
+    Route::post('/onboarding/complete', [TenantController::class, 'completeOnboarding'])
+        ->middleware(['auth'])
+        ->name('tenant.onboarding.complete');
+
+    Route::get('/billing', [BillingController::class, 'index'])
+        ->name('billing.index');
+
+    Route::post('/billing/change-plan', [BillingController::class, 'changePlan'])
+        ->name('billing.change-plan');
+
+    Route::post('/billing/cancel', [BillingController::class, 'cancel'])
+        ->name('billing.cancel');
+
+    Route::post('/billing/resume', [BillingController::class, 'resume'])
+        ->name('billing.resume');
+
+    Route::get('/advanced-reports', function () {
+        })->middleware([
+            'auth',
+            'feature:premium_reports'
+    ]);
+
+    Route::middleware(['auth', 'trial'])->group(function () {
+
+        Route::resource('clientes', ClienteController::class)
+            ->middleware('trial');
+
+        Route::resource('fornecedores', FornecedorController::class)
+            ->middleware('trial');
+
+        Route::resource('propostas', PropostaController::class)
+            ->middleware('trial');
+
+        Route::resource('encomendas', EncomendaController::class)
+            ->middleware('trial');
+    });
 });
 
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-
-
