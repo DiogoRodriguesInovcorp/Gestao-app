@@ -26,6 +26,17 @@ use Inertia\Inertia;
 use App\Http\Controllers\OrdemTrabalhoController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\PersonController;
+use App\Http\Controllers\DealController;
+use App\Http\Controllers\DealActivityController;
+use App\Http\Controllers\DealLineController;
+use App\Http\Controllers\DealProductStatsController;
+use App\Http\Controllers\DealAutomationController;
+use App\Http\Controllers\LeadFormController;
+use App\Http\Controllers\PublicLeadFormController;
+use App\Http\Controllers\CrmChatController;
+use App\Http\Controllers\CrmDashboardController;
+use App\Http\Controllers\AiSuggestionController;
 
 Route::middleware(['auth'])->group(function () {
     Route::resource('clientes', ClienteController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
@@ -175,6 +186,76 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('encomendas', EncomendaController::class)
             ->middleware('trial');
     });
+
+    Route::resource('people', PersonController::class)
+        ->only(['index', 'create', 'store', 'show', 'destroy']);
+
+    Route::resource('deals', DealController::class)
+        ->only(['index', 'create', 'store', 'show', 'update', 'destroy']);
+
+    Route::post('/deals/{deal}/activities', [DealActivityController::class, 'store'])
+        ->name('deals.activities.store');
+
+    Route::post('/deals/{deal}/proposal', [DealController::class, 'uploadProposal'])
+        ->name('deals.proposal.upload');
+
+    Route::post('/deals/{deal}/send-proposal', [DealController::class, 'sendProposal'])
+        ->name('deals.proposal.send');
+
+    Route::post('/deals/{deal}/cancel-follow-up', [DealController::class, 'cancelFollowUp'])
+        ->name('deals.cancel-follow-up');
+
+    Route::post('/deals/{deal}/lines', [DealLineController::class, 'store'])
+        ->name('deals.lines.store');
+
+    Route::delete('/deals/{deal}/lines/{line}', [DealLineController::class, 'destroy'])
+        ->name('deals.lines.destroy');
+
+    Route::get('/deals-product-stats', [DealProductStatsController::class, 'index'])
+        ->name('deals.product-stats');
+
+    Route::get('/deals-product-stats/{artigo}', [DealProductStatsController::class, 'show'])
+        ->name('deals.product-stats.show');
+
+    Route::resource('deal-automations', DealAutomationController::class)
+        ->only(['index', 'store', 'destroy']);
+
+    Route::resource('lead-forms', LeadFormController::class)
+        ->only(['index', 'store', 'destroy']);
+
+    Route::get('/lead/{slug}', [PublicLeadFormController::class, 'show']);
+    Route::post('/lead/{slug}', [PublicLeadFormController::class, 'submit']);
+
+    Route::get('/lead-forms/{leadForm}/submissions', [LeadFormController::class, 'submissions'])
+        ->name('lead-forms.submissions');
+
+    Route::get('/crm-chat', [CrmChatController::class, 'index'])
+        ->name('crm-chat.index');
+
+    Route::post('/crm-chat/ask', [CrmChatController::class, 'ask'])
+        ->name('crm-chat.ask');
+
+    Route::get('/crm-dashboard', [CrmDashboardController::class, 'index']);
+
+    Route::get('/ai-suggestions', [AiSuggestionController::class, 'index'])
+        ->name('ai-suggestions.index');
+
+    Route::post('/ai-suggestions/{suggestion}/accept', [AiSuggestionController::class, 'accept'])
+        ->name('ai-suggestions.accept');
+
+    Route::post('/ai-suggestions/{suggestion}/postpone', [AiSuggestionController::class, 'postpone'])
+        ->name('ai-suggestions.postpone');
+
+    Route::post('/ai-suggestions/{suggestion}/archive', [AiSuggestionController::class, 'archive'])
+        ->name('ai-suggestions.archive');
+
+    Route::get('/crm', fn () => Inertia::render('CRM/Index'))
+        ->middleware(['auth'])
+        ->name('crm.index');
+
+    Route::get('/help-bots', fn () => Inertia::render('HelpBots/Index'))
+        ->middleware(['auth'])
+        ->name('help-bots.index');
 });
 
 

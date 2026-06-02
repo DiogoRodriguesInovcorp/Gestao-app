@@ -21,6 +21,9 @@ import {
     History,
     Wrench,
     CheckCircle,
+    Briefcase,
+    Bot,
+    Handshake,
 } from 'lucide-vue-next'
 
 const page = usePage()
@@ -113,6 +116,12 @@ function alterarPlano(id) {
                     Dashboard
                 </Link>
 
+                <Link
+                    :href="destino('/crm-dashboard')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <LayoutGrid class="w-4 h-4" />
+                    CRM Dashboard
+                </Link>
+
                 <div class="mt-4 font-semibold text-xs opacity-60">WORKSPACE</div>
 
                 <div
@@ -188,6 +197,18 @@ function alterarPlano(id) {
                     :href="destino('/outros')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
                     <FolderOpen class="w-4 h-4" />
                     Outros
+                </Link>
+
+                <Link
+                    :href="destino('/crm')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <Handshake class="w-4 h-4" />
+                    CRM
+                </Link>
+
+                <Link
+                    :href="destino('/help-bots')" class="flex items-center gap-2 p-2 rounded hover:bg-base-300">
+                    <Bot class="w-4 h-4" />
+                    CRM Bots
                 </Link>
 
                 <div v-if="can('configuracoes.read')" class="mt-4 font-semibold text-xs opacity-60">CONFIGURAÇÕES</div>
